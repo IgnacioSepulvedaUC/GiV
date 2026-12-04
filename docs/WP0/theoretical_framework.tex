@@ -1,0 +1,78 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb,booktabs,geometry}
+\geometry{margin=2.5cm}
+\title{Reconstrucción granular del estado financiero chileno\\Marco teórico del WP0}
+\author{Proyecto GIV Conductual}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Se desarrolla una representación contable y estocástica del mercado financiero orientada a aprender comportamiento observado, sin imponer equilibrio ni optimalidad. La reconstrucción granular antecede a la identificación causal y a la reducción computacional en arquetipos.
+\end{abstract}
+\section{Estado y conjunto de información}
+Sean $i$ agentes, $j$ instrumentos, $k$ nodos y $t$ fechas. Definimos
+\[
+S_{it}=(q_{it},V_{it},D^P_{it},D^S_{it},D^L_{it},R_{it},G_{it},C_{it},F_{it}),
+\]
+con posiciones, valor, duración física, sintética y de pasivos, reservas, brechas de caja, colateral y fondeo. El estado agregado incluye curvas $Y_t$, factores comunes $X_t$ y red $W_t$. La información $\mathcal I_{it}$ contiene exclusivamente datos disponibles al decidir. Las acciones obedecen una distribución $a_{it}\sim P_i(\cdot\mid S_{it},X_t,\mathcal I_{it})$, no una condición de primer orden. Las transacciones observadas son resultados de interacción, no necesariamente órdenes deseadas.
+\section{Identidades stock-flujo y medición}
+Para nominales firmados en unidades homogéneas,
+\[
+q_{ijt}-q_{ij,t-1}=T_{ijt}+E_{ijt}-A_{ijt}+U_{ijt}+e_{ijt},
+\]
+donde $T$ son compras netas liquidadas, $E$ emisiones/asignaciones, $A$ amortizaciones y vencimientos, $U$ transferencias y reclasificaciones, y $e$ residuo de medición. Las categorías deben ser mutuamente excluyentes. En un perímetro cerrado, $\sum_i T_{ijt}=0$ para operaciones secundarias; fuera de él se registra contraparte residual. Para un precio por unidad $p$ en moneda de reporte,
+\[
+\Delta V=p_{t-1}\Delta q+q_{t-1}\Delta p+\Delta q\Delta p.
+\]
+Esta identidad no es una atribución de P\&L a precios de ejecución; los cashflows y precios de negociación se requieren para ello. La conversión de moneda y la indexación se separan de la variación de precio local. Los datos observados pueden escribirse $z_t=H_t S_t+\eta_t$, donde $H_t$ refleja cobertura, agregación y rezagos. El residuo no identifica por sí mismo una innovación económica.
+\section{Valoración y exposición a la curva}
+Para un instrumento físico, $V_j=q_j\sum_n CF_{jn}P(t,T_n)$, con flujos y descuentos consistentes en moneda. Para un swap, $V_j=PV(\text{recibir})-PV(\text{pagar})$, con curvas de proyección y descuento apropiadas y flujos contractuales. Sea $b=10^{-4}$ y $e_k$ un bump nodal interpolado:
+\[
+D_{jk}=-\frac{V_j(Y+be_k)-V_j(Y-be_k)}{2}.
+\]
+$D$ se mide en moneda por punto base; positivo implica pérdida ante alza de tasa. El DV01 paralelo se aproxima por $\sum_k D_{jk}$ si la base de bumps forma una partición de la unidad y se mantienen convenciones consistentes. Distinguir curvas de descuento, proyección y riesgo de inflación; no agregar exposiciones CLP y UF sin definir el shock conjunto.
+\section{Descalce bancario}
+\[
+M^P_{ik}=D^A_{ik}-D^L_{ik},\qquad M^N_{ik}=M^P_{ik}+D^S_{ik}.
+\]
+Aquí $D^A,D^L$ se calculan sobre valores positivos de activos y obligaciones; $D^S$ es firmado. La cobertura observada puede medirse mediante $-D^S/M^P$ cuando el denominador es material, sin restringirla a $[0,1]$. Para separar cambios mecánicos de decisiones, sea $D(q,Y,t)$ la exposición. Una descomposición exacta secuencial es
+\begin{align*}
+\Delta D={}&[D(q_t,Y_t,t)-D(q_t,Y_{t-1},t)]\\
+&+[D(q_t,Y_{t-1},t)-D(q_{t-1},Y_{t-1},t)]\\
+&+[D(q_{t-1},Y_{t-1},t)-D(q_{t-1},Y_{t-1},t-1)].
+\end{align*}
+Los términos corresponden a mercado, cantidades y paso del tiempo bajo una convención de instrumentos consistente; el término de cantidades se subdivide en transacciones y eventos contractuales. La atribución depende del orden; reportar sensibilidad o promedio de órdenes si es material. No asumir que el descalce causa automáticamente cobertura.
+\section{Liquidez y Banco Central}
+Para horizonte $h$, la brecha contractual acumulada es
+\[
+G_i(h)=R_i+\sum_{0<u\le h}(CF_i^{in}(u)-CF_i^{out}(u)).
+\]
+Reportar por separado colateral elegible libre $C_i^*=\sum_j(1-h_j)V_j^{libre}$ y capacidad contingente de fondeo; no sumarlos a reservas realizadas ni duplicar activos ya comprometidos. Incorporar márgenes realizados y escenarios de margen futuro por separado. Para reservas bancarias agregadas,
+\[
+\Delta R_t=I_t^{BC}-D_t^{BC}+A_t+e_t^R,
+\]
+con inyecciones, drenajes y factores autónomos definidos sin solapamiento. Las transferencias entre bancos suman cero en el perímetro cubierto. Una operación del BC puede ser endógena al estado de liquidez; su monto no constituye automáticamente un shock exógeno.
+\section{Curvas y transporte estocástico: interfaz futura}
+Una representación candidata es $Y_t^m(\tau)=a_m(\tau)+b_m(\tau)'X_t+\xi_t^m(\tau)$, con $X_{t+1}=AX_t+u_{t+1}$. Los residuos específicos pueden contener liquidez, crédito, colateral, fondeo y basis; no son identificables separadamente solo con dos curvas. La transición futura podrá incluir flujos firmados $Q_t$ y kernels $K_{mn}$:
+\[
+\Delta Y_t^m(\tau)=b_m(\tau)'\Delta X_t+\sum_n\int K_{mn}(\tau,s;S_t)dQ_t^n(s)+\epsilon_t^m(\tau).
+\]
+Los flujos deben distinguir iniciador, contraparte y mercado; sumar compras netas de todo un universo cerrado eliminaría la señal. WP0 prepara las variables, no identifica los kernels ni impone simetría.
+\section{Reducción conductual}
+Sea $p_{ig,t}\ge0$, $\sum_g p_{ig,t}=1$ (incluido residual). Para cantidades aditivas $Q_{gt}=\sum_i p_{ig,t}q_{it}$. Con $N_g=\sum_i p_{ig,t}$, media $\mu_g$ y covarianza $\Sigma_g$ ponderadas, una aproximación local para una función suave es
+\[
+\sum_i p_{ig}f(S_i)\approx N_g\left[f(\mu_g)+\tfrac12\operatorname{tr}(H_f(\mu_g)\Sigma_g)\right].
+\]
+No garantiza cierre dinámico ni funciona bien con umbrales o colas pronunciadas. Preservar cuantiles, exposiciones positivas y negativas, concentración y momentos cruzados. Cambios de membresía deben separarse de transacciones. Los cuatro arquetipos bancarios son unidades funcionales que comparten balance; no duplicar activos o reservas. La taxonomía inicial contiene 14 unidades incluyendo BCCh y un residual contable adicional.
+\section{Preparación de instrumentos granulares}
+Sea $u_{it}$ una innovación candidata extraída de una variable de descalce a curvas constantes, controlando factores comunes y datos disponibles previamente. Con pesos rezagados normalizados $s_{i,t-1}$, un candidato es
+\[
+Z_t=\sum_{i=1}^{N_t}(s_{i,t-1}-1/N_t)u_{it}.
+\]
+Su construcción requiere cobertura comparable y tratamiento de entradas/salidas. Para una ecuación futura $y_t=\beta q_t+\gamma'W_t+\epsilon_t$, se requieren relevancia $\operatorname{Cov}(Z_t,q_t\mid W_t)\ne0$ y exclusión $E[Z_t\epsilon_t\mid W_t]=0$. Los descalces pueden afectar bonos y swaps simultáneamente: se necesitarán múltiples instrumentos y condición de rango para identificar canales separados. Vencimientos predeterminados pueden anticiparse y tener efectos directos; no se presume validez. Preservar microdatos, calendarios y pesos antes de agregar; realizar pruebas de sensibilidad a factores comunes, concentración y exclusión en WP6.
+\section{Validación y alcance}
+Validar identidades con residuos explícitos, cobertura por fuente, consistencia de signos, bumps, conversiones y fechas de disponibilidad. Comparar distribuciones micro y agregadas. La reconstrucción no debe borrar eventos extremos auténticos ni imputar transacciones para cuadrar. Una buena reconstrucción no implica identificación causal. Los nodos, convenciones de valoración, taxonomía y factores latentes son decisiones preliminares sujetas a datos. Si faltan pasivos contractuales o reservas, las brechas correspondientes quedan parcialmente identificadas y deben reportarse como tales.
+\end{document}
